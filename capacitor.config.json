@@ -1,0 +1,9 @@
+{
+  "appId": "com.projectx.game",
+  "appName": "Project X",
+  "webDir": "www",
+  "backgroundColor": "#050605",
+  "android": {
+    "allowMixedContent": true
+  }
+}
