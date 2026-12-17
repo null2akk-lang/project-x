@@ -33,4 +33,6 @@ public class MainActivity extends BridgeActivity {
   }
 }
 JAVA
+# Иконка приложения (из icon-res/ в ресурсы Android)
+cp -r icon-res/. android/app/src/main/res/
 echo "patched"
