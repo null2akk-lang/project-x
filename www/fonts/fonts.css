@@ -1,0 +1,9 @@
+/* Шрифт игры: Tektur (SIL OFL 1.1, см. OFL.txt). Латиница + кириллица.
+   Чтобы сменить шрифт во всей игре: положи файлы шрифта рядом (woff/woff2/ttf),
+   поправь url() ниже и оставь имя семейства GameFont — больше ничего менять не нужно.
+   Шрифт должен содержать и латиницу, и кириллицу (А–Я, а–я, Ё, ё). */
+@font-face{font-family:'GameFont';font-style:normal;font-weight:100 499;font-display:block;
+  src:url('Tektur-Regular.woff') format('woff')}
+@font-face{font-family:'GameFont';font-style:normal;font-weight:500 900;font-display:block;
+  src:url('Tektur-Medium.woff') format('woff')}
+:root{--font:'GameFont','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}

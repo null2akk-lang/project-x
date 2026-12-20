@@ -223,8 +223,8 @@ function texFrom(q) { const t = new T.CanvasTexture(q); t.magFilter = t.minFilte
 function writingTex(txt) {
   const W = 512, Hh = 192, q = cvs(W, Hh), g = q.getContext('2d');
   g.fillStyle = 'rgba(104,6,4,.94)'; g.textBaseline = 'middle';
-  let size = 92; g.font = '900 ' + size + 'px Impact,"Arial Black","Courier New",sans-serif';
-  while (g.measureText(txt).width > W - 40 && size > 30) { size -= 6; g.font = '900 ' + size + 'px Impact,"Arial Black","Courier New",sans-serif'; }
+  let size = 92; g.font = '900 ' + size + 'px ' + FF;
+  while (g.measureText(txt).width > W - 40 && size > 30) { size -= 6; g.font = '900 ' + size + 'px ' + FF; }
   const tw = g.measureText(txt).width; let x = (W - tw) / 2;
   for (const ch of txt) {
     const cw = g.measureText(ch).width;
@@ -285,7 +285,7 @@ function floorHit(F, x, y, z) {
   const mats = Array.isArray(h.object.material) ? h.object.material : [h.object.material];
   return mats.includes(M.floor) ? h.point : null;
 }
-const WORDS = ['ВЫЖИВИ', 'ОН НЕ СПИТ', 'НЕ БЕГИ', 'ДАУРЕН', 'ОН ВИДИТ ТЕБЯ', 'ТИШЕ', 'XASAN', 'НЕ ПРЯЧЬСЯ ТУТ'];
+const WORDS = [0, 1, 2, 3, 4, 5, 6, 7]; // номера фраз: тексты лежат в i18n.js (ключи word.N)
 function placeDecals() {
   const words = WORDS.slice().sort(() => Math.random() - .5);
   const hand = handTex(), pool = poolTex();
@@ -302,7 +302,7 @@ function placeDecals() {
       if (!h) continue;
       const isWord = placed === 0 || (placed === 1 && Math.random() < .5);
       const geo = isWord ? new T.PlaneGeometry(2.3, .86) : new T.PlaneGeometry(.9, .9);
-      const mesh = new T.Mesh(geo, decalMat(isWord ? writingTex(words.pop() || 'ВЫЖИВИ') : hand));
+      const mesh = new T.Mesh(geo, decalMat(isWord ? writingTex(TX('word.' + (words.length ? words.pop() : 0))) : hand));
       // группа этажа сама смещена по высоте — переводим мировую точку в её локальные координаты
       const wp = h.p.clone().addScaledVector(h.n, .02);
       F.gr.add(mesh); mesh.position.copy(F.gr.worldToLocal(wp.clone()));
@@ -373,7 +373,7 @@ function shadowUpd(p, gdt, rdt) {
    --------------------------------------------------------------------- */
 const css = document.createElement('style');
 css.textContent = `
-#hIntro{position:fixed;inset:0;z-index:15;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;font-family:'PXFont','Courier New',monospace;color:#c9d1b0;animation:hIn 5.2s ease forwards}
+#hIntro{position:fixed;inset:0;z-index:15;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;font-family:var(--font);color:#c9d1b0;animation:hIn 5.2s ease forwards}
 #hIntro div{opacity:0;letter-spacing:4px;text-shadow:0 0 14px #b8442f88,2px 2px #000}
 #hIntro .l1{font-size:clamp(28px,6vw,54px);animation:hLn .9s .3s forwards}
 #hIntro .l2{font-size:clamp(12px,2.4vw,17px);color:#8a9078;margin-top:10px;animation:hLn .9s 1s forwards}
@@ -384,23 +384,31 @@ css.textContent = `
 @keyframes hFl{0%,100%{opacity:1;text-shadow:0 0 18px #b8442f99,2px 2px #000}
  41%{opacity:1}42%{opacity:.35}43%{opacity:1;text-shadow:-3px 0 #b8442f,3px 0 #2a6a7a,2px 2px #000}44%{text-shadow:0 0 18px #b8442f99,2px 2px #000}
  77%{opacity:1}78%{opacity:.6}79%{opacity:1}}
-#hHead{color:#8a9078;font-size:12px;letter-spacing:2px;margin:-12px 0 20px;text-shadow:1px 1px #000;opacity:.85}
+#hHead{color:#8a9078;font-size:12px;letter-spacing:2px;margin:4px 0 20px;text-shadow:1px 1px #000;opacity:.85}
 body.hDead #end{background:radial-gradient(ellipse at center,#2a0303ee 0,#090000f7 70%,#000 100%)}
 body.hDead #end h1{color:#c41010;letter-spacing:4px;text-shadow:0 0 22px #ff000088,3px 3px #000;animation:hShake .18s infinite,hFl2 2.4s infinite}
-body.hDead #end h1::after{content:'Он всё ещё ждёт в коридорах.';display:block;margin-top:14px;font-size:14px;letter-spacing:2px;color:#8a6a60;text-shadow:none}
+body.hDead #end h1::after{content:var(--hDeadSub);display:block;margin-top:14px;font-size:14px;letter-spacing:2px;color:#8a6a60;text-shadow:none}
 body.hWin #end{background:radial-gradient(ellipse at center,#0c1410ee 0,#020402f7 75%)}
-body.hWin #end h1::after{content:'Рассвет. Но школа запомнит тебя.';display:block;margin-top:14px;font-size:14px;letter-spacing:2px;color:#8a9078;text-shadow:none}
+body.hWin #end h1::after{content:var(--hWinSub);display:block;margin-top:14px;font-size:14px;letter-spacing:2px;color:#8a9078;text-shadow:none}
 @keyframes hShake{0%{transform:translate(0,0)}25%{transform:translate(-1px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(-1px,-1px)}}
 @keyframes hFl2{0%,100%{opacity:1}48%{opacity:1}50%{opacity:.4}52%{opacity:1}}
 `;
 document.head.appendChild(css);
+// подписи экранов смерти/побега лежат в CSS-переменных (content: var(--…)), обновляются при смене языка
+const hSubs = () => {
+  const st = document.documentElement.style;
+  st.setProperty('--hDeadSub', JSON.stringify(TX('end.subLose')));
+  st.setProperty('--hWinSub', JSON.stringify(TX('end.subWin')));
+};
+hSubs(); window.addEventListener('langchange', hSubs);
 {
-  const sub = document.querySelector('#menu .sub');
-  if (sub) { const d = document.createElement('div'); d.id = 'hHead'; d.textContent = 'Играй в наушниках, в темноте и в тишине'; sub.after(d); }
+  const sub = document.querySelector('#menu h1');
+  if (sub) { const d = document.createElement('div'); d.id = 'hHead'; d.setAttribute('data-i18n', 'menu.tagline'); d.textContent = TX('menu.tagline'); sub.after(d); }
   const back = $('b-back2');
   if (back) {
     const b = document.createElement('button'); b.className = 'big'; b.id = 'hfxb';
-    const up = () => { b.textContent = 'Хоррор-фильтр: ' + (fxOn() ? 'вкл' : 'выкл'); };
+    const up = () => { b.textContent = TX('set.hfx', fxOn() ? TX('set.on') : TX('set.off')); };
+    window.addEventListener('langchange', up);
     b.onclick = () => { SET.hfx = !fxOn(); saveSet(); up(); }; up();
     back.before(b, document.createElement('br'));
   }
@@ -408,7 +416,7 @@ document.head.appendChild(css);
 function intro() {
   const old = $('hIntro'); if (old) old.remove();
   const d = document.createElement('div'); d.id = 'hIntro';
-  d.innerHTML = '<div class="l1">23:47</div><div class="l2">2-SONLI TEXNIKUM · НОЧЬ</div><div class="l3">Он уже здесь. Не шуми.</div>';
+  d.innerHTML = '<div class="l1">23:47</div><div class="l2">' + TX('intro.l2') + '</div><div class="l3">' + TX('intro.l3') + '</div>';
   document.body.appendChild(d); setTimeout(() => d.remove(), 5400);
 }
 
@@ -491,7 +499,7 @@ function preScene() {
       HX.mfT -= gdt;
       if (HX.mfT <= 0) {
         HX.mfT = m.st === 'chase' ? .32 : .55; S.steps(1, 0, .3 * (1 - d / 13) + .05, panOf(p, m.x, m.z), 150);
-        if (G.t - HX.lastUp > 90 && !(G.mt > 0)) { HX.lastUp = G.t; say(dy > 0 ? 'Сверху — тяжёлые шаги…' : 'Снизу доносятся тяжёлые шаги…'); }
+        if (G.t - HX.lastUp > 90 && !(G.mt > 0)) { HX.lastUp = G.t; say(dy > 0 ? TX('msg.stepsAbove') : TX('msg.stepsBelow')); }
       }
     }
     // маньяк проходит мимо укрытия
