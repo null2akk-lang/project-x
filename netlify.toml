@@ -1,0 +1,11 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Project X — статическая веб-игра (та же папка www/ собирается в APK через Capacitor).
+[build]
+  publish = "www"
+  command = "echo 'Static game: nothing to build'"
+
+[[headers]]
+  for = "/libs/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
